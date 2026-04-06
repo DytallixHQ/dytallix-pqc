@@ -4,19 +4,24 @@
 
 ## Signature Algorithms
 
-The crate currently models these signature algorithms in
-[`SignatureAlgorithm`](../src/lib.rs):
+The public documentation uses NIST's current naming. The implementation in
+[`SignatureAlgorithm`](../src/lib.rs) still uses legacy enum names derived from
+the upstream crates.
 
-- `Dilithium3`
-- `Dilithium5`
-- `Falcon1024`
-- `SphincsSha256128s`
+| Internal enum | Public designation | Standard status |
+|---|---|---|
+| `Dilithium3` | `ML-DSA-65` | FIPS 204 |
+| `Dilithium5` | `ML-DSA-87` | FIPS 204 |
+| `Falcon1024` | `FN-DSA-1024` | current NIST FIPS 206 naming |
+| `SphincsSha256128s` | `SLH-DSA-SHA2-128s` | FIPS 205 |
 
 ## Key Exchange
 
-The crate currently models:
+The key-exchange layer follows the same pattern:
 
-- `Kyber1024`
+| Internal enum | Public designation | Standard status |
+|---|---|---|
+| `Kyber1024` | `ML-KEM-1024` | FIPS 203 |
 
 via [`KeyExchangeAlgorithm`](../src/lib.rs).
 

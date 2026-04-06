@@ -26,7 +26,7 @@ This generates and stores:
 - a key-exchange keypair
 - algorithm metadata
 
-## Generate Raw Dilithium5 Key Files
+## Generate Raw ML-DSA-87 Key Files
 
 ```bash
 cargo run --bin keygen_raw -- ./keys

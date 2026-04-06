@@ -31,16 +31,19 @@ tested, and versioned independently.
 
 ## Supported Primitives
 
+Public-facing documentation in this repo uses the current NIST FIPS-era names.
+The internal Rust enums still use legacy upstream identifiers for compatibility.
+
 ### Signatures
 
-- Dilithium3
-- Dilithium5
-- Falcon1024
-- SPHINCS+ SHA2-128s-simple
+- ML-DSA-65 (`Dilithium3` lineage)
+- ML-DSA-87 (`Dilithium5` lineage)
+- FN-DSA-1024 (`Falcon1024` lineage)
+- SLH-DSA-SHA2-128s (`SPHINCS+ SHA2-128s-simple` lineage)
 
 ### Key Exchange
 
-- Kyber1024
+- ML-KEM-1024 (`Kyber1024` lineage)
 
 ### Supporting Cryptography
 
@@ -50,7 +53,8 @@ tested, and versioned independently.
 - AES-GCM
 - PBKDF2
 
-See [Algorithms](docs/algorithms.md) for the current implementation map.
+See [Algorithms](docs/algorithms.md) for the implementation map and the
+legacy-to-FIPS naming table.
 
 ## Build
 

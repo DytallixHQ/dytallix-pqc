@@ -2,6 +2,9 @@
 
 [Docs hub](README.md) | [Getting started](getting-started.md) | [FAQ](faq.md)
 
+This reference uses the current FIPS-era names. The implementation still uses
+legacy `Dilithium5` naming internally for the default signing path.
+
 ## Binaries
 
 ### `keygen`
@@ -14,7 +17,7 @@ cargo run --bin keygen -- ./pqc_keys.json
 
 ### `keygen_raw`
 
-Generates raw Dilithium5 key files.
+Generates raw ML-DSA-87 signer key files.
 
 ```bash
 cargo run --bin keygen_raw -- ./keys
@@ -27,7 +30,7 @@ Outputs:
 
 ### `sign`
 
-Signs an input file using a Dilithium5 secret key file and prints hex-encoded
+Signs an input file using an ML-DSA-87 secret key file and prints hex-encoded
 signed-message bytes.
 
 ```bash
@@ -36,7 +39,7 @@ cargo run --bin sign -- ./keys/sk.bin ./message.bin
 
 ### `verify`
 
-Verifies a Dilithium5 signed-message blob against the original input file.
+Verifies an ML-DSA-87 signed-message blob against the original input file.
 
 ```bash
 cargo run --bin verify -- ./keys/pk.bin ./message.bin ./signature.hex

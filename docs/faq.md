@@ -11,14 +11,14 @@ independently from the full node workspace.
 
 Signature support:
 
-- Dilithium3
-- Dilithium5
-- Falcon1024
-- SPHINCS+ SHA2-128s-simple
+- ML-DSA-65
+- ML-DSA-87
+- FN-DSA-1024
+- SLH-DSA-SHA2-128s
 
 Key exchange:
 
-- Kyber1024
+- ML-KEM-1024
 
 ## Is this only a library?
 

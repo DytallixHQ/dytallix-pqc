@@ -30,8 +30,8 @@ Supported payload shapes currently include:
 
 The benchmark layer currently compares:
 
-- Dilithium5
-- Falcon1024
-- SPHINCS+
+- ML-DSA-87
+- FN-DSA-1024
+- SLH-DSA-SHA2-128s
 
 and derives a simple recommendation from the measured results.
