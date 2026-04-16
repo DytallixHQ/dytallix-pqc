@@ -1,4 +1,4 @@
-# Contributing To Dytallix PQC
+# Contributing to Dytallix PQC
 
 Start with the [README](README.md) and [docs hub](docs/README.md).
 
