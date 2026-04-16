@@ -8,6 +8,9 @@ license = "MIT"
 repository = "https://github.com/DytallixHQ/dytallix-pqc"
 homepage = "https://dytallix.com"
 documentation = "https://github.com/DytallixHQ/dytallix-pqc/tree/main/docs"
+readme = "README.md"
+keywords = ["pqc", "post-quantum", "ml-dsa", "ml-kem", "dytallix"]
+categories = ["cryptography", "command-line-utilities"]
 
 [dependencies]
 # Post-quantum cryptography
