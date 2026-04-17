@@ -56,6 +56,12 @@ The internal Rust enums still use legacy upstream identifiers for compatibility.
 See [Algorithms](docs/algorithms.md) for the implementation map and the
 legacy-to-FIPS naming table.
 
+## Prerequisites
+
+Install [Rust](https://www.rust-lang.org/tools/install) with `rustup`. That
+provides the Rust toolchain and `cargo` required to build the crate and run the
+CLI tools in this repository.
+
 ## Build
 
 ```bash
