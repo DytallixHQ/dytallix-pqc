@@ -463,36 +463,38 @@ impl PQCManager {
         Ok(())
     }
 
-    /// Rotate the active signature key while keeping old key as backup
+    /// Rotate the active signature key, keeping only the old *public* key as a
+    /// backup so previously issued signatures still verify.
     ///
-    /// SECURITY WARNING: Key rotation does not securely zeroize old keys from memory.
-    /// VULNERABILITY: Old secret keys remain accessible in memory after rotation.
-    /// ATTACK VECTOR: Memory dump attacks can recover historical secret keys.
+    /// The previous secret key is NOT retained. A rotated signing key is never
+    /// used to sign again, and `verify_with_backups` only needs the public key,
+    /// so keeping old secret-key material — even encrypted alongside its key in
+    /// the same process — only adds attack surface (memory-dump / on-disk backup
+    /// recovery) with no functional benefit. We therefore store the backup with
+    /// an empty secret key and rely on `KeyPair`'s `ZeroizeOnDrop` to wipe the
+    /// live secret material when the active keypair is replaced.
     ///
-    /// SECURITY REQUIREMENTS:
-    /// - Old secret keys must be securely zeroized before storing as backup
-    /// - Key rotation should be atomic to prevent partial state attacks
-    /// - Backup keys should be encrypted with a separate key derivation
-    ///
-    /// IMPLEMENTED: Secure zeroization and encrypted backup per rotation below.
+    /// This replaces the previous backup scheme, which XOR'd the old secret key
+    /// with a constant-derived keystream (`blake3::hash(b"dytallix-key-rotation")`)
+    /// — a deterministic, unauthenticated, trivially reversible transformation
+    /// that left backups effectively in plaintext.
     pub fn rotate_signature_key(&mut self) -> Result<(), PQCError> {
-        use zeroize::Zeroize;
-        // Securely zeroize old secret key material before backup
-        let mut old = self.signature_keypair.clone();
-        // Derive ephemeral encryption key (placeholder deterministic derivation - replace with KDF tied to hardware secret in production)
-        let encryption_key = blake3::hash(b"dytallix-key-rotation");
-        let mut encrypted_sk = old.secret_key.clone();
-        for (i, b) in encrypted_sk.iter_mut().enumerate() {
-            *b ^= encryption_key.as_bytes()[i % 32];
-        }
-        old.secret_key.zeroize();
-        // Store encrypted backup (public key remains in clear for discovery)
-        old.secret_key = encrypted_sk;
-        self.signature_key_backups.push(old);
         let algorithm = self.signature_keypair.algorithm.clone();
-        self.signature_keypair = generate_signature_keypair(&algorithm)?;
+        // Generate the replacement first so a failure leaves state unchanged.
+        let new_keypair = generate_signature_keypair(&algorithm)?;
+
+        // Retain only the public half of the outgoing key.
+        let backup = KeyPair {
+            public_key: self.signature_keypair.public_key.clone(),
+            secret_key: Vec::new(),
+            algorithm: algorithm.clone(),
+        };
+        self.signature_key_backups.push(backup);
+
+        // Overwriting the active keypair drops the old one, zeroizing its secret.
+        self.signature_keypair = new_keypair;
         log::info!(
-            "Rotated signature key for algorithm: {algorithm:?} (old key zeroized & encrypted)"
+            "Rotated signature key for algorithm: {algorithm:?} (old secret key zeroized & discarded)"
         );
         Ok(())
     }
@@ -900,6 +902,25 @@ mod tests {
         restored.restore_from_file(file.path()).unwrap();
         assert!(restored.verify_with_known_keys(msg, &sig_old).unwrap());
         assert!(restored.verify_with_known_keys(msg, &sig_new).unwrap());
+    }
+
+    #[test]
+    fn test_rotation_discards_old_secret_key() {
+        let mut manager = PQCManager::new().unwrap();
+        let msg = b"rotate-secret";
+        let sig_old = manager.sign(msg).unwrap();
+        manager.rotate_signature_key().unwrap();
+
+        // The backup must keep the public key (so old signatures still verify)
+        // but must NOT retain any secret-key material.
+        assert_eq!(manager.signature_key_backups.len(), 1);
+        let backup = &manager.signature_key_backups[0];
+        assert!(
+            backup.secret_key.is_empty(),
+            "rotated secret key must not be retained"
+        );
+        assert!(!backup.public_key.is_empty());
+        assert!(manager.verify_with_known_keys(msg, &sig_old).unwrap());
     }
 
     #[test]
